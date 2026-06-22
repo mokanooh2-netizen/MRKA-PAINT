@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ماركا للدهانات - تسجيل العملاء</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cairo Google Font for premium Arabic Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        markaRed: '#E53935',
+                        markaDark: '#121212',
+                        markaCharcoal: '#1E1E1E',
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e53935;
+            border-radius: 3px;
+        }
+        /* Page Transition Animations */
+        .page {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            transform: translateY(20px);
+        }
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Fade effect for splash */
+        .fade-out {
+            opacity: 0 !important;
+            transition: opacity 0.8s ease-out;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen justify-between font-cairo">
+
+    <!-- 1. SPLASH SCREEN (شاشة التحميل واللوجو البداية) -->
+    <div id="splashScreen" class="fixed inset-0 bg-markaDark flex flex-col justify-center items-center z-50 transition-opacity duration-1000">
+        <div class="text-center animate-bounce">
+            <!-- Simulated Logo from Brochure -->
+            <div class="relative inline-block mb-4">
+                <span class="text-6xl font-black text-white tracking-widest">MR<span class="text-markaRed">KA</span></span>
+                <div class="h-2 w-full bg-markaRed rounded mt-1"></div>
+                <span class="block text-xs uppercase tracking-widest text-gray-400 mt-1 font-bold">PAINT • دهانات ماركا</span>
+            </div>
+            <p class="text-sm text-gray-400 font-light mt-4 tracking-wider">جودة تدوم ... حماية تدوم أكثر</p>
+        </div>
+        <div class="absolute bottom-10 flex flex-col items-center">
+            <div class="w-12 h-12 border-4 border-markaRed border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-xs text-gray-500 mt-3">جاري تشغيل النظام الذكي...</p>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow flex items-center justify-center p-4 md:p-8 max-w-md w-full mx-auto">
+
+        <!-- 2. HOME PAGE (صفحة الترحيب) -->
+        <div id="pageHome" class="page active w-full bg-markaCharcoal p-6 rounded-2xl shadow-2xl border border-gray-800 text-center">
+            <div class="flex justify-center mb-6">
+                <!-- Branding icon representing Industrial paints -->
+                <div class="w-20 h-20 bg-markaRed/10 border-2 border-markaRed rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-paint-roller text-markaRed text-4xl"></i>
+                </div>
+            </div>
+            <h1 class="text-3xl font-extrabold text-white mb-2">أهلاً بحضراتكم</h1>
+            <p class="text-gray-400 text-sm mb-8 leading-relaxed">
+                يسعدنا اهتمامكم بمنتجات <span class="text-markaRed font-bold">ماركا للدهانات الصناعية والإنشائية</span>. يرجى تسجيل بياناتكم لتصلكم العينات والداتا شيت الفنية مباشرة.
+            </p>
+            <button onclick="navigateTo('pageRegister')" class="w-full bg-markaRed hover:bg-red-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg transition-all transform active:scale-95 text-lg flex items-center justify-center gap-2">
+                <i class="fa-solid fa-user-plus"></i>
+                ابدأ تسجيل البيانات
+            </button>
+            
+            <div class="mt-8 text-xs text-gray-500">
+                <i class="fa-solid fa-shield-halved"></i> بياناتكم آمنة ومحمية بالكامل
+            </div>
+        </div>
+
+        <!-- 3. REGISTRATION FORM PAGE (صفحة تسجيل البيانات) -->
+        <div id="pageRegister" class="page w-full bg-markaCharcoal p-6 rounded-2xl shadow-2xl border border-gray-800">
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-800">
+                <button onclick="navigateTo('pageHome')" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-arrow-right text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold text-white">تسجيل بيانات العميل الجديد</h2>
+            </div>
+
+            <form id="leadForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
+                <!-- Name Field -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">اسم العميل بالكامل *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input type="text" id="clientName" required placeholder="..." 
+                               class="w-full bg-markaDark border border-gray-700 rounded-xl py-3 pr-10 pl-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-markaRed focus:border-transparent transition-all">
+                    </div>
+                </div>
+
+                <!-- Phone Field -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">رقم الهاتف / الواتساب *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500">
+                            <i class="fa-solid fa-phone"></i>
+                        </span>
+                        <input type="tel" id="clientPhone" required placeholder="..." 
+                               class="w-full bg-markaDark border border-gray-700 rounded-xl py-3 pr-10 pl-4 text-white placeholder-gray-500 text-left focus:outline-none focus:ring-2 focus:ring-markaRed focus:border-transparent transition-all" dir="ltr">
+                    </div>
+                </div>
+
+                <!-- Job/Company Field -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">الوظيفة أو الشركة والمصنع</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500">
+                            <i class="fa-solid fa-building"></i>
+                        </span>
+                        <input type="text" id="clientJob" placeholder="..." 
+                               class="w-full bg-markaDark border border-gray-700 rounded-xl py-3 pr-10 pl-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-markaRed focus:border-transparent transition-all">
+                    </div>
+                </div>
+
+                <!-- Product of Interest Selection (من البروشور مباشرة) -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">المنتج الأكثر اهتماماً به</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500">
+                            <i class="fa-solid fa-box-open"></i>
+                        </span>
+                        <select id="clientProduct" 
+                                class="w-full bg-markaDark border border-gray-700 rounded-xl py-3 pr-10 pl-4 text-white focus:outline-none focus:ring-2 focus:ring-markaRed focus:border-transparent transition-all appearance-none cursor-pointer">
+                            <option value="غير محدد">-- يرجى اختيار المنتج --</option>
+                            <option value="MR-ZN301 (ماركا زنك ريتش)">MR-ZN301 | ماركا زنك ريتش (حماية كاثودية)</option>
+                            <option value="MR-MST102 (ماركا ماستك)">MR-MST102 | ماركا ماستك (إيبوكسي سمك عالي)</option>
+                            <option value="MR-PU201 (ماركا ثان)">MR-PU201 | ماركا ثان (بولي يوريثان مقاوم للشمس)</option>
+                            <option value="MR-EP101 (بريمر إيبوكسي)">MR-EP101 | بريمر إيبوكسي (مقاومة كيميائية)</option>
+                            <option value="MR-PKQD-1546 (بريمر سريع الجفاف)">MR-PKQD-1546 | بريمر الكيد سريع الجفاف</option>
+                            <option value="MR-FLAKQD-2417 (فنش لاكيه سريع الجفاف)">MR-FLAKQD-2417 | فنش لاكيه سريع الجفاف</option>
+                        </select>
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-500">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full bg-markaRed hover:bg-red-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition-all transform active:scale-95 text-md flex items-center justify-center gap-2 mt-4">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    حفظ البيانات وإرسالها
+                </button>
+            </form>
+        </div>
+
+        <!-- 4. SUCCESS PAGE (صفحة نجاح التسجيل والتشكر) -->
+        <div id="pageSuccess" class="page w-full bg-markaCharcoal p-8 rounded-2xl shadow-2xl border border-gray-800 text-center">
+            <div class="flex justify-center mb-6">
+                <div class="w-20 h-20 bg-green-500/10 border-2 border-green-500 rounded-full flex items-center justify-center animate-pulse">
+                    <i class="fa-solid fa-circle-check text-green-500 text-5xl"></i>
+                </div>
+            </div>
+            <h2 class="text-2xl font-extrabold text-white mb-3">تم تسجيل بياناتك بنجاح!</h2>
+            <p class="text-gray-300 text-md leading-relaxed mb-8">
+                نشكركم جزيلاً لتعاملكم مع <span class="text-markaRed font-bold">ماركا للدهانات (MRKA Paint)</span>. سيقوم الدعم الفني بالاتصال بكم قريباً لإرسال عينات تجريبية مجانية وملفات المواصفات الفنية.
+            </p>
+            <button onclick="resetAndGoHome()" class="w-full bg-transparent hover:bg-gray-800 text-white border border-gray-700 font-semibold py-3 px-6 rounded-xl transition-all transform active:scale-95 text-md flex items-center justify-center gap-2">
+                <i class="fa-solid fa-rotate-left"></i>
+                تسجيل عميل جديد
+            </button>
+        </div>
+
+        <!-- 5. ADMIN VIEW PANEL (لوحة تحكم لرؤية وتصدير العملاء) -->
+        <div id="pageAdmin" class="page w-full bg-markaCharcoal p-6 rounded-2xl shadow-2xl border border-gray-800">
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+                <div class="flex items-center gap-3">
+                    <button onclick="navigateTo('pageHome')" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa-solid fa-arrow-right text-xl"></i>
+                    </button>
+                    <h2 class="text-xl font-bold text-white">العملاء المسجلين حالياً (<span id="leadsCount">0</span>)</h2>
+                </div>
+                <!-- Export Button -->
+                <button onclick="exportToCSV()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2 px-3 rounded-lg flex items-center gap-1 transition-all">
+                    <i class="fa-solid fa-file-excel"></i> تصدير Excel
+                </button>
+            </div>
+
+            <!-- Leads List Container -->
+            <div class="max-h-96 overflow-y-auto space-y-3 pr-1" id="leadsList">
+                <!-- Dynamic leads go here -->
+            </div>
+
+            <div class="mt-6 flex justify-between gap-3">
+                <button onclick="clearAllLeads()" class="w-1/2 bg-red-900/40 hover:bg-red-950 text-red-400 text-xs py-3 px-4 rounded-xl border border-red-900 transition-colors">
+                    <i class="fa-solid fa-trash-can"></i> مسح كل البيانات
+                </button>
+                <button onclick="navigateTo('pageHome')" class="w-1/2 bg-gray-800 hover:bg-gray-700 text-white text-xs py-3 px-4 rounded-xl transition-colors">
+                    إغلاق اللوحة
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER & SECRET PANEL ACCESS -->
+    <footer class="p-4 text-center text-xs text-gray-600 flex flex-col items-center gap-2 w-full max-w-md mx-auto">
+        <div class="flex items-center gap-2">
+            <span>© 2026 دهانات ماركا - جميع الحقوق محفوظة</span>
+            <!-- Secret Trigger to View Leads list (ترس الإدارة) -->
+            <button onclick="navigateTo('pageAdmin')" class="text-gray-700 hover:text-markaRed transition-colors" title="إدارة البيانات">
+                <i class="fa-solid fa-gears text-sm"></i>
+            </button>
+        </div>
+        <div class="text-[10px] text-gray-700">تصميم وتطوير نظام المتابعة الفورية لمعرض ماركا</div>
+    </footer>
+
+    <!-- ALERT / TOAST COMPONENT FOR USER INTERACTIVE MESSAGES -->
+    <div id="toastMessage" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-gray-900 border border-gray-700 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 opacity-0 pointer-events-none transition-all duration-300 z-50">
+        <i id="toastIcon" class="fa-solid fa-circle-info text-markaRed"></i>
+        <span id="toastText" class="text-sm font-semibold">رسالة النظام</span>
+    </div>
+
+    <!-- MAIN JAVASCRIPT FOR FLOW & STORAGE LOGIC -->
+    <script>
+        // Array to store leads
+        let leads = [];
+
+        // On window load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Load existing leads from localStorage
+            const savedLeads = localStorage.getItem('marka_leads');
+            if (savedLeads) {
+                leads = JSON.parse(savedLeads);
+                updateLeadsCount();
+            }
+
+            // Hide Splash screen after 2.5 seconds
+            setTimeout(() => {
+                const splash = document.getElementById('splashScreen');
+                splash.classList.add('fade-out');
+                // Remove splash from DOM after animation completes to avoid overlapping clicks
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                }, 800);
+            }, 2500);
+
+            // Initial view load
+            renderLeads();
+        });
+
+        // Dynamic Page Navigation Controller
+        function navigateTo(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(p => p.classList.remove('active'));
+
+            // Show and fade in target page
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // If entering admin page, refresh leads render
+            if (pageId === 'pageAdmin') {
+                renderLeads();
+            }
+        }
+
+        // Custom Custom Alert/Toast instead of alert()
+        function showToast(message, iconClass = 'fa-circle-info', isSuccess = false) {
+            const toast = document.getElementById('toastMessage');
+            const toastText = document.getElementById('toastText');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastText.textContent = message;
+            toastIcon.className = `fa-solid ${iconClass} ${isSuccess ? 'text-green-500' : 'text-markaRed'}`;
+
+            toast.style.opacity = '1';
+            toast.style.transform = 'translate(-50%, -10px)';
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translate(-50%, 0px)';
+            }, 3000);
+        }
+
+        // Form Submission Logic
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            const job = document.getElementById('clientJob').value.trim() || 'غير محدد';
+            const product = document.getElementById('clientProduct').value;
+
+            if (!name || !phone) {
+                showToast('يرجى ملء كافة البيانات المطلوبة!', 'fa-triangle-exclamation');
+                return;
+            }
+
+            // Lead Record Object
+            const newLead = {
+                id: Date.now(),
+                name: name,
+                phone: phone,
+                job: job,
+                product: product,
+                date: new Date().toLocaleString('ar-EG')
+            };
+
+            // Push to local array
+            leads.push(newLead);
+
+            // Save to localStorage (Extremely robust offline feature!)
+            localStorage.setItem('marka_leads', JSON.stringify(leads));
+
+            // Update UI count
+            updateLeadsCount();
+
+            // Clear inputs
+            document.getElementById('leadForm').reset();
+
+            // Show Success screen
+            navigateTo('pageSuccess');
+            showToast('تم حفظ العميل بنجاح!', 'fa-circle-check', true);
+        }
+
+        // Reset inputs and go back home
+        function resetAndGoHome() {
+            navigateTo('pageHome');
+        }
+
+        // Update leads counter badge
+        function updateLeadsCount() {
+            document.getElementById('leadsCount').textContent = leads.length;
+        }
+
+        // Render Leads list in Admin view
+        function renderLeads() {
+            const listContainer = document.getElementById('leadsList');
+            listContainer.innerHTML = '';
+
+            if (leads.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-8 text-gray-500 text-sm">
+                        <i class="fa-solid fa-users-slash text-3xl mb-2"></i>
+                        <p>لا يوجد عملاء مسجلين حالياً.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            leads.forEach((lead, index) => {
+                const leadCard = document.createElement('div');
+                leadCard.className = "bg-markaDark p-4 rounded-xl border border-gray-800 flex flex-col gap-1 text-sm relative";
+                leadCard.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="font-bold text-white">${lead.name}</span>
+                        <button onclick="deleteLead(${lead.id})" class="text-gray-500 hover:text-markaRed transition-colors">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">
+                        <i class="fa-solid fa-phone text-markaRed ml-1"></i> <span dir="ltr">${lead.phone}</span>
+                    </div>
+                    <div class="text-xs text-gray-400">
+                        <i class="fa-solid fa-building text-gray-500 ml-1"></i> ${lead.job}
+                    </div>
+                    <div class="text-xs text-gray-400">
+                        <i class="fa-solid fa-box-open text-gray-500 ml-1"></i> المنتج: <span class="text-markaRed font-bold">${lead.product}</span>
+                    </div>
+                    <div class="text-[10px] text-gray-600 mt-1 flex justify-between">
+                        <span>سجل في: ${lead.date}</span>
+                        <span class="text-gray-500 font-bold"># ${index + 1}</span>
+                    </div>
+                `;
+                listContainer.appendChild(leadCard);
+            });
+        }
+
+        // Delete individual lead
+        function deleteLead(id) {
+            leads = leads.filter(l => l.id !== id);
+            localStorage.setItem('marka_leads', JSON.stringify(leads));
+            updateLeadsCount();
+            renderLeads();
+            showToast('تم حذف العميل بنجاح!', 'fa-trash');
+        }
+
+        // Clear all database
+        function clearAllLeads() {
+            // Simulated confirmation custom UI
+            const confirmAction = confirm("هل أنت متأكد من مسح جميع بيانات العملاء بالكامل؟ لا يمكن التراجع عن هذا.");
+            if (confirmAction) {
+                leads = [];
+                localStorage.removeItem('marka_leads');
+                updateLeadsCount();
+                renderLeads();
+                showToast('تم تفريغ كافة البيانات بنجاح.', 'fa-circle-exclamation');
+            }
+        }
+
+        // Export Leads to CSV Excel (The killer booth feature!)
+        function exportToCSV() {
+            if (leads.length === 0) {
+                showToast('لا توجد بيانات عملاء لتصديرها!', 'fa-circle-exclamation');
+                return;
+            }
+
+            // CSV Columns (UTF-8 format for Arabic compatibility)
+            let csvContent = "\ufeff"; // Add BOM to handle Arabic letters inside Excel correctly
+            csvContent += "الرقم,الاسم,الهاتف,الوظيفة والشركة,المنتج المهتم به,تاريخ التسجيل\n";
+
+            leads.forEach((lead, index) => {
+                // Escape commas or double quotes if any in fields
+                const cleanName = lead.name.replace(/,/g, ' ');
+                const cleanJob = lead.job.replace(/,/g, ' ');
+                const cleanProduct = lead.product.replace(/,/g, ' ');
+
+                csvContent += `${index + 1},${cleanName},'${lead.phone},${cleanJob},${cleanProduct},${lead.date}\n`;
+            });
+
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            
+            // Format current date for file name
+            const today = new Date().toISOString().split('T')[0];
+            link.setAttribute("href", url);
+            link.setAttribute("download", `عملاء_معرض_ماركا_دهانات_${today}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('تم تصدير ملف الإكسيل بنجاح!', 'fa-file-csv', true);
+        }
+    </script>
+</body>
+</html>
